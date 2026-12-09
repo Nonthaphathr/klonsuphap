@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ระบบโคลงสี่สุภาพ (khlong4)
+    match /khlong_configs/{id} { allow read, write: if true; }
+    match /khlong_rooms/{room} {
+      allow read, write: if true;
+      match /students/{sid} { allow read, write: if true;
+        match /comments/{cid} { allow read, write: if true; } }
+    }
+    // ระบบกลอนสุภาพ (klon) — ใช้ฐานข้อมูลเดียวกัน แยก collection
+    match /klon_configs/{id} { allow read, write: if true; }
+    match /klon_rooms/{room} {
+      allow read, write: if true;
+      match /students/{sid} { allow read, write: if true;
+        match /comments/{cid} { allow read, write: if true; } }
+    }
+  }
+}
