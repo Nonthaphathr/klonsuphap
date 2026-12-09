@@ -287,10 +287,14 @@
     .syllable.tone-rap   { background:#f59e0b; color:#fff; }
     .syllable.tone-rong, .syllable.tone-song { background:#22c55e; color:#fff; }
     .word-inputs.khl.kl-stack { flex-direction:column; gap:14px; }
-    .kl-wak-row { display:flex; align-items:flex-start; gap:10px; width:100%; box-sizing:border-box; min-width:0; }
-    .kl-wak-row.kl-wak-back { padding-left:48px; border-top:1px dashed #e2e8f0; padding-top:12px; }
-    .kl-wak-cap { flex:none; width:64px; padding-top:22px; font-size:12px; font-weight:700; color:#6366f1; text-align:right; }
-    .kl-wak-row .wak { flex:1 1 0%; }
+    .kl-wak-row { display:flex; flex-direction:column; gap:2px; width:100%; box-sizing:border-box; min-width:0; }
+    .kl-wak-row.kl-wak-back { border-top:1px dashed #e2e8f0; padding-top:12px; }
+    .kl-wak-head { display:flex; align-items:baseline; gap:8px; }
+    .kl-wak-cap { font-size:15px; font-weight:700; color:#4f46e5; }
+    .kl-wak-head small { font-size:12px; color:#94a3b8; }
+    .kl-wak-row .wak { width:100%; }
+    .kl-stack .word-input { min-width:0; width:100%; box-sizing:border-box; }
+    .word-inputs.khl.kl-stack { overflow-x:visible; }
     .kl-stack .wak-back::before { display:none; }
     .kl-tone-table { margin:10px auto 0; border-collapse:collapse; font-size:12.5px; color:#334155; }
     .kl-tone-table th, .kl-tone-table td { border:1px solid #e2e8f0; padding:4px 9px; text-align:center; }
@@ -320,10 +324,8 @@
     .cr-gap { display:inline-block; width:14px; }
     @media (max-width: 768px) {
       .word-inputs.khl { gap:12px; }
-      .word-inputs.khl .wak-front, .word-inputs.khl .wak-back { flex:none; min-width:calc(8 * 58px); }
-      .kl-wak-row { flex-direction:column; gap:4px; }
-      .kl-wak-cap { width:auto; padding-top:0; text-align:left; }
-      .kl-wak-row.kl-wak-back { padding-left:22px; }
+      .word-inputs.khl .wak-front, .word-inputs.khl .wak-back { flex:none; min-width:0; grid-template-columns:repeat(4,minmax(0,1fr)); row-gap:10px; }
+
       .dg-row.dg-back { margin-left:22px; }
       .word-inputs.khl .word-group { min-width:0; max-width:none; }
       .dg-name { width:38px; }
@@ -1075,7 +1077,7 @@ body.cr-accepted .word-input{background:#f1f5f9;}
       </div>
     </div>
     <div class="result-content" id="result-content">
-      <div class="result-placeholder">กรุณากรอกคำในแต่ละบาทเพื่อดูผลลัพธ์</div>
+      <div class="result-placeholder">กรุณากรอกคำในแต่ละวรรคเพื่อดูผลลัพธ์</div>
     </div>
   </div>
 
@@ -1403,7 +1405,7 @@ body.cr-accepted .word-input{background:#f1f5f9;}
 <div id="largeTextModal" class="largetext-overlay">
   <button class="largetext-close" onclick="closeLargeText()">✕</button>
   <div class="largetext-content" id="largetext-content">
-    <p style="color:rgba(255,255,255,0.4);font-size:1.2rem;">ยังไม่มีข้อความ กรุณากรอกคำในบาท</p>
+    <p style="color:rgba(255,255,255,0.4);font-size:1.2rem;">ยังไม่มีข้อความ กรุณากรอกคำในแต่ละวรรค</p>
   </div>
   <div class="largetext-size-controls">
     <button class="size-btn" onclick="changeFontSize(-4)">A−</button>
@@ -1835,7 +1837,7 @@ function multiWordSplit(n) {
   if (!inp) return;
   inp.classList.remove('multi-word-warn');
   const room = verseInputs(inp.dataset.verse).length - parseInt(inp.dataset.position, 10) + 1;
-  if (room < n) { alert('ช่องที่เหลือในบาทนี้ไม่พอสำหรับคำ ' + n + ' พยางค์ ลองย้ายคำไปช่องก่อนหน้า'); return; }
+  if (room < n) { alert('ช่องที่เหลือไม่พอสำหรับคำ ' + n + ' พยางค์ ลองย้ายคำไปช่องก่อนหน้า'); return; }
   if (spanApply(inp, n, false)) spanAfterChange(inp);
 }
 
@@ -2177,13 +2179,9 @@ function buildVerse(gid, s, vi) {
   const soiBtn = KH_SOI_VERSES.includes(vi)
     ? `<button type="button" class="soi-btn" id="soi-btn-${gid}" onclick="setSoi(${gid}, !khHasSoi(${gid}))">＋ เติมคำสร้อย (๒ คำ)</button>` : '';
   section.innerHTML = `
-    <div class="verse-header">
-      <span class="verse-title">บาทที่ ${vi} <small>(${vi === 1 ? 'วรรคสดับ ' + KH_FRONT + ' คำ · วรรครับ ' + backN + ' คำ' : 'วรรครอง ' + KH_FRONT + ' คำ · วรรคส่ง ' + backN + ' คำ'})</small></span>
-      <div class="pattern-display">${khPillHTML(s, vi)}</div>
-    </div>
     <div class="word-inputs khl kl-stack">
-      <div class="kl-wak-row"><div class="kl-wak-cap">${KL_WAK_NAME[klWakOf(vi, 1)]}</div><div class="wak wak-front">${front}</div></div>
-      <div class="kl-wak-row kl-wak-back"><div class="kl-wak-cap">${KL_WAK_NAME[klWakOf(vi, KH_FRONT + 1)]}</div><div class="wak wak-back" style="--n:${backN}">${back}</div></div>
+      <div class="kl-wak-row"><div class="kl-wak-head"><span class="kl-wak-cap">${KL_WAK_NAME[klWakOf(vi, 1)]}</span><small>วรรคที่ ${klWakOf(vi, 1)} · ${KH_FRONT} คำ</small></div><div class="wak wak-front">${front}</div></div>
+      <div class="kl-wak-row kl-wak-back"><div class="kl-wak-head"><span class="kl-wak-cap">${KL_WAK_NAME[klWakOf(vi, KH_FRONT + 1)]}</span><small>วรรคที่ ${klWakOf(vi, KH_FRONT + 1)} · ${backN} คำ</small></div><div class="wak wak-back" style="--n:${backN}">${back}</div></div>
     </div>
     ${soiBtn ? `<div class="soi-row">${soiBtn}<span class="soi-hint">คำสร้อยเติมท้ายบาทเมื่อใจความยังไม่ครบ (ไม่นับในจำนวนคำ)</span></div>` : ''}
     <div class="verse-feedback" id="verse${gid}-feedback"></div>`;
@@ -2238,15 +2236,16 @@ function updateVerseFeedback(gid) {
   const fb = document.getElementById(`verse${gid}-feedback`);
   if (!fb) return;
   const vi = khVerseOf(gid), base = KH_BASE_LEN[vi];
+  const pair = KL_WAK_NAME[klWakOf(vi, 1)] + '–' + KL_WAK_NAME[klWakOf(vi, KH_FRONT + 1)];
   const inputs = verseInputs(gid);
   let filled = 0;
   inputs.forEach(inp => { if (inp.value.trim() && parseInt(inp.dataset.position, 10) <= base) filled += getSpan(inp); });
   filled = Math.min(filled, base);
   if (filled === 0) {
-    fb.textContent = `กรุณากรอกคำในบาทที่ ${vi}`;
+    fb.textContent = `กรุณากรอกคำใน${pair}`;
     fb.style.cssText = '';
   } else if (filled === base) {
-    fb.textContent = `✅ บาทที่ ${vi} กรอกครบ ${base} คำแล้ว`;
+    fb.textContent = `✅ ${pair} กรอกครบ ${base} คำแล้ว`;
     fb.style.backgroundColor = '#d4edda'; fb.style.borderColor = '#c3e6cb'; fb.style.color = '#155724';
   } else {
     fb.textContent = `กรอกแล้ว ${filled}/${base} คำ`;
@@ -2332,13 +2331,13 @@ function yaniAnalyze() {
       if (filled < base) {
         const empty = inputs.find(inp => !isAbsorbed(inp) && parseInt(inp.dataset.position, 10) <= base && !inp.value.trim());
         if (!firstProblem && empty) firstProblem = empty;
-        issues.push({ type: 'missing', verse: id, text: `บทที่ ${s} บาทที่ ${v}: ${filled === 0 ? 'ยังไม่ได้แต่ง' : 'ขาดอีก ' + (base - filled) + ' คำ'}` });
+        issues.push({ type: 'missing', verse: id, text: `บทที่ ${s} ${KL_WAK_NAME[klWakOf(v, 1)]}–${KL_WAK_NAME[klWakOf(v, KH_FRONT + 1)]}: ${filled === 0 ? 'ยังไม่ได้แต่ง' : 'ขาดอีก ' + (base - filled) + ' คำ'}` });
       }
       const soiFilled = inputs.filter(inp => parseInt(inp.dataset.position, 10) > base && inp.value.trim()).length;
       if (soiFilled === 1) {
         const empty = inputs.find(inp => parseInt(inp.dataset.position, 10) > base && !inp.value.trim());
         if (!firstProblem && empty) firstProblem = empty;
-        issues.push({ type: 'missing', verse: id, text: `บทที่ ${s} บาทที่ ${v}: คำสร้อยต้องมี ๒ คำ` });
+        issues.push({ type: 'missing', verse: id, text: `บทที่ ${s} ${KL_WAK_NAME[klWakOf(v, 1)]}–${KL_WAK_NAME[klWakOf(v, KH_FRONT + 1)]}: คำสร้อยต้องมี ๒ คำ` });
       }
     }
   }
@@ -2437,13 +2436,13 @@ function updateResult() {
         if (filled < base) line += `<span class="res-miss"> (ขาด ${base - filled} คำ)</span>`;
         sHTML += `<div class="result-verse"><div class="verse-line">${line}</div></div>`; sAny = any = true;
       } else if (stanzaHas) {
-        sHTML += `<div class="result-verse"><div class="verse-line res-miss">＿＿＿ (บาทที่ ${v} ยังไม่ได้แต่ง)</div></div>`; sAny = any = true;
+        sHTML += `<div class="result-verse"><div class="verse-line res-miss">＿＿＿ (${KL_WAK_NAME[klWakOf(v, 1)]}–${KL_WAK_NAME[klWakOf(v, KH_FRONT + 1)]} ยังไม่ได้แต่ง)</div></div>`; sAny = any = true;
       }
     }
     if (sAny) html += `<div class="${s < totalStanzas ? 'result-stanza-gap' : ''}">${sHTML}</div>`;
   }
   if (any && an.issues.length) html += `<div class="res-legend">🔴 สีแดง = จุดที่ต้องแก้ (สัมผัส / เสียงท้ายวรรค / คำไม่ครบ) — เหลืออีก ${an.issues.length} จุด</div>`;
-  rc.innerHTML = any ? html : '<div class="result-placeholder">กรุณากรอกคำในแต่ละบาทเพื่อดูผลลัพธ์</div>';
+  rc.innerHTML = any ? html : '<div class="result-placeholder">กรุณากรอกคำในแต่ละวรรคเพื่อดูผลลัพธ์</div>';
 }
 
 // ===== เตือนก่อนคัดลอก/บันทึกภาพ ถ้าสัมผัสยังไม่ถูกหรือคำไม่ครบ =====
@@ -2681,7 +2680,7 @@ function openLargeText() {
   const html = any ? `<div class="lt-grid" style="grid-template-columns:max-content max-content">${cells}</div>` : '';
   content.innerHTML = any
     ? html
-    : '<p style="color:rgba(255,255,255,0.35);font-size:1.2rem;">ยังไม่มีข้อความ กรุณากรอกคำในบาท</p>';
+    : '<p style="color:rgba(255,255,255,0.35);font-size:1.2rem;">ยังไม่มีข้อความ กรุณากรอกคำในแต่ละวรรค</p>';
   content.style.fontSize = largeTextFontSize + 'px';
   document.getElementById('largeTextModal').classList.add('active');
   // กลอนยาวกว่าโคลง: ลดขนาดอัตโนมัติให้พอดีหน้าจอ
@@ -3160,7 +3159,7 @@ function buildTourSteps() {
       desc: 'กำหนดจำนวนบทที่ต้องการแต่งได้ตั้งแต่ ๑ ถึง ๑๐ บท ระบบจะคำนวณจุดสัมผัสให้อัตโนมัติ' },
     { target: '#btn-qr', step: 'แชร์', title: '📱 QR Code',
       desc: 'สร้าง QR Code เพื่อเปิดระบบนี้ในอุปกรณ์อื่นพร้อมการตั้งค่าปัจจุบัน เหมาะกับการแจกให้นักเรียน' },
-    { target: '#verses-container .verse-section', step: 'แต่งกลอน', title: '✍️ กรอกคำในแต่ละบาท',
+    { target: '#verses-container .verse-section', step: 'แต่งกลอน', title: '✍️ กรอกคำในแต่ละวรรค',
       desc: 'พิมพ์คำลงแต่ละช่อง (๑ ช่อง = ๑ คำ) ระบบตรวจสัมผัสและเสียงวรรณยุกต์คำท้ายวรรคให้ทันที ป้ายบนช่องท้ายวรรคบอกเสียงที่นิยม ส้ม=ส่งสัมผัส ม่วง=รับสัมผัส ชมพู=สัมผัสระหว่างบท' },
     { target: '#btn-save-image', step: 'บันทึกผลงาน', title: '🖼️ บันทึกเป็นภาพส่งครู',
       desc: 'แปลงบทประพันธ์เป็นภาพสวยงามพร้อมชื่อผู้แต่ง เลือกได้ว่าจะลงสีจุดสัมผัสด้วยหรือไม่ แล้วดาวน์โหลดเป็นไฟล์ PNG' },
@@ -4050,7 +4049,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     <div class="cr-quick">
       <button onclick="crQuickComment('เก่งมาก! สัมผัสถูกต้องแล้ว 👍')">👍 เก่งมาก</button>
       <button onclick="crQuickComment('ลองตรวจคำสัมผัสอีกครั้งนะ')">🔍 ตรวจสัมผัส</button>
-      <button onclick="crQuickComment('จำนวนคำในบาทยังไม่ครบ ลองเติมให้ครบนะ')">✏️ เติมคำให้ครบ</button>
+      <button onclick="crQuickComment('จำนวนคำในวรรคยังไม่ครบ ลองเติมให้ครบนะ')">✏️ เติมคำให้ครบ</button>
       <button onclick="crQuickComment('เลือกใช้คำได้สละสลวยมาก ✨')">✨ ใช้คำดี</button>
     </div>
     <div class="cr-cmt-row">
